@@ -1,0 +1,74 @@
+<!-- Navbar -->
+<nav class="navbar">
+  <span class="brand" (click)="goHome()">Quanment</span>
+  <span class="nav-link" (click)="goHome()">← Back to Home</span>
+</nav>
+
+<!-- Hero -->
+<div class="hero-banner">
+  <h1>Operation History</h1>
+</div>
+
+<!-- Content -->
+<div class="main-content">
+
+  <!-- Operation Filter -->
+  <div class="section-label">FILTER BY OPERATION</div>
+  <div class="operation-tabs">
+    <button
+      *ngFor="let op of operations"
+      class="op-btn"
+      [class.active]="selectedOperation === op"
+      (click)="selectOperation(op)">
+      {{ op }}
+    </button>
+  </div>
+
+  <!-- Error -->
+  <div class="alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- Loading -->
+  <div class="loading-text" *ngIf="loading">Loading...</div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!loading && history.length === 0 && !errorMessage">
+    No history found for {{ selectedOperation }}
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrapper" *ngIf="!loading && history.length > 0">
+    <table class="history-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Operation</th>
+          <th>From</th>
+          <th>To</th>
+          <th>Result</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let item of history; let i = index">
+          <td>{{ currentPage * 10 + i + 1 }}</td>
+          <td><span class="op-badge">{{ item.operation }}</span></td>
+          <td>{{ item.thisValue }} {{ formatUnit(item.thisUnit) }}</td>
+          <td>{{ item.thatUnit ? formatUnit(item.thatUnit) : '—' }}</td>
+          <td class="result-cell">
+            {{ item.resultValue ?? item.resultString }}
+            {{ item.resultUnit ? formatUnit(item.resultUnit) : '' }}
+          </td>
+          <td>{{ item.createdAt | date: 'dd MMM, HH:mm' }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button class="page-btn" (click)="prevPage()" [disabled]="currentPage === 0">← Prev</button>
+    <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+    <button class="page-btn" (click)="nextPage()" [disabled]="currentPage === totalPages - 1">Next →</button>
+  </div>
+
+</div>
