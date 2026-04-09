@@ -2,14 +2,9 @@
 <nav class="navbar">
   <span class="brand">Quanment</span>
   <div class="nav-links">
-
-    <!-- Show History only - clicking will redirect to login if not authenticated -->
     <span class="nav-link" (click)="goToHistory()">History</span>
-
-    <!-- Show Logout if logged in, Login if not -->
     <span class="nav-link logout" *ngIf="isLoggedIn" (click)="logout()">Logout</span>
     <span class="nav-link login-btn" *ngIf="!isLoggedIn" (click)="goToLogin()">Login</span>
-
   </div>
 </nav>
 
@@ -17,7 +12,9 @@
 <div class="hero-banner">
   <h1>Welcome To Quantity Measurement</h1>
   <p class="hero-sub" *ngIf="!isLoggedIn">
-    Use the app freely · <span class="hero-link" (click)="goToLogin()">Login</span> to view history
+    Use the app freely ·
+    <span class="hero-link" (click)="goToLogin()">Login</span>
+    to save history
   </p>
 </div>
 
@@ -47,6 +44,13 @@
          (click)="selectType('VOLUME')">
       <div class="type-icon">🧪</div>
       <div class="type-name">Volume</div>
+    </div>
+
+    <div class="type-card orange"
+         [class.active]="selectedType === 'WEIGHT'"
+         (click)="selectType('WEIGHT')">
+      <div class="type-icon">⚖️</div>
+      <div class="type-name">Weight</div>
     </div>
 
   </div>
@@ -108,6 +112,11 @@
   <button class="calculate-btn" (click)="calculate()" [disabled]="loading">
     {{ loading ? 'Calculating...' : 'Calculate' }}
   </button>
+
+  <!-- Not logged in warning -->
+  <div class="alert-info" *ngIf="!isLoggedIn">
+    ℹ️ <span class="link" (click)="goToLogin()">Login</span> to use Calculate and save history
+  </div>
 
   <!-- Error -->
   <div class="alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>

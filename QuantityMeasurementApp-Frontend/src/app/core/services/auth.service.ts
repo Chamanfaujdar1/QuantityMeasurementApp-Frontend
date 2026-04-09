@@ -42,8 +42,18 @@ export class AuthService {
   }
 
   isLoggedIn(): boolean {
-    return !!localStorage.getItem('accessToken');
+  const token = localStorage.getItem('accessToken');
+  if (!token) return false;
+
+  // Check if token is expired by decoding the payload
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const expiry = payload.exp * 1000; // convert to milliseconds
+    return Date.now() < expiry;
+  } catch {
+    return false;
   }
+}
 
   getToken(): string | null {
     return localStorage.getItem('accessToken');

@@ -5,15 +5,18 @@ import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { QuantityService, QuantityResult } from '../../core/services/quantity.service';
 
-type MeasurementType = 'LENGTH' | 'TEMPERATURE' | 'VOLUME';
+type MeasurementType = 'LENGTH' | 'TEMPERATURE' | 'VOLUME' | 'WEIGHT';
 type Operation = 'CONVERT' | 'ADD' | 'SUBTRACT' | 'DIVIDE' | 'COMPARE';
 
+// These MUST match exactly what your backend enums define
 const UNITS: Record<MeasurementType, string[]> = {
   LENGTH:      ['FEET', 'INCHES', 'YARDS', 'CENTIMETERS'],
   TEMPERATURE: ['CELSIUS', 'FAHRENHEIT'],
-  VOLUME:      ['LITRE', 'MILLILITRE', 'GALLON']
+  VOLUME:      ['LITRE', 'MILLILITRE', 'GALLON'],
+  WEIGHT:      ['KILOGRAM', 'GRAM', 'POUND']
 };
 
+// Operations not supported for temperature
 const ARITHMETIC_OPS: Operation[] = ['ADD', 'SUBTRACT', 'DIVIDE'];
 
 @Component({
@@ -68,6 +71,7 @@ export class HomeComponent implements OnInit {
     this.result = null;
     this.errorMessage = '';
 
+    // Auto-switch to CONVERT if current operation not supported for Temperature
     if (type === 'TEMPERATURE' && ARITHMETIC_OPS.includes(this.selectedOperation)) {
       this.selectedOperation = 'CONVERT';
     }
@@ -84,6 +88,12 @@ export class HomeComponent implements OnInit {
   }
 
   calculate() {
+    // Redirect to login if not authenticated
+    if (!this.isLoggedIn) {
+      this.router.navigate(['/auth']);
+      return;
+    }
+
     this.loading = true;
     this.errorMessage = '';
     this.result = null;
@@ -125,7 +135,6 @@ export class HomeComponent implements OnInit {
   }
 
   goToHistory() {
-    // Guard will redirect to login if not authenticated
     this.router.navigate(['/history']);
   }
 
