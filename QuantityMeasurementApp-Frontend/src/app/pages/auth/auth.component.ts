@@ -19,10 +19,12 @@ export class AuthComponent implements OnInit {
   loading = false;
   redirectAfterLogin = '/home';
 
-  loginData = { username: '', password: '' };
-  signupData = { username: '', password: '' };
+  // Login — supports username OR email
+  loginData = { usernameOrEmail: '', password: '' };
 
-  // Google OAuth URL - redirects to Spring Boot which handles Google login
+  // Signup — username + email + password
+  signupData = { username: '', email: '', password: '' };
+
   googleAuthUrl = 'http://localhost:8080/oauth2/authorization/google';
 
   constructor(
@@ -33,13 +35,11 @@ export class AuthComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    // If already logged in, go to home
     if (this.authService.isLoggedIn()) {
       this.router.navigate(['/home']);
       return;
     }
 
-    // Check if redirected from history guard
     this.route.queryParams.subscribe(params => {
       if (params['redirect'] === 'history') {
         this.redirectAfterLogin = '/history';
@@ -62,12 +62,11 @@ export class AuthComponent implements OnInit {
   }
 
   loginWithGoogle() {
-    // Redirect to Spring Boot Google OAuth endpoint
     window.location.href = this.googleAuthUrl;
   }
 
   onLogin() {
-    if (!this.loginData.username || !this.loginData.password) {
+    if (!this.loginData.usernameOrEmail || !this.loginData.password) {
       this.errorMessage = 'Please fill in all fields';
       this.cdr.markForCheck();
       return;
@@ -77,7 +76,13 @@ export class AuthComponent implements OnInit {
     this.errorMessage = '';
     this.cdr.markForCheck();
 
-    this.authService.login(this.loginData).subscribe({
+    // Detect if input is email or username
+    const isEmail = this.loginData.usernameOrEmail.includes('@');
+    const loginPayload = isEmail
+      ? { email: this.loginData.usernameOrEmail, password: this.loginData.password }
+      : { username: this.loginData.usernameOrEmail, password: this.loginData.password };
+
+    this.authService.login(loginPayload).subscribe({
       next: () => {
         this.loading = false;
         this.cdr.markForCheck();
@@ -85,7 +90,7 @@ export class AuthComponent implements OnInit {
       },
       error: (err) => {
         this.loading = false;
-        this.errorMessage = err.error?.message || 'Invalid username or password';
+        this.errorMessage = err.error?.message || 'Invalid credentials';
         this.cdr.markForCheck();
       }
     });
@@ -93,7 +98,7 @@ export class AuthComponent implements OnInit {
 
   onSignup() {
     if (!this.signupData.username || !this.signupData.password) {
-      this.errorMessage = 'Please fill in all fields';
+      this.errorMessage = 'Username and password are required';
       this.cdr.markForCheck();
       return;
     }
@@ -102,11 +107,15 @@ export class AuthComponent implements OnInit {
     this.errorMessage = '';
     this.cdr.markForCheck();
 
-    this.authService.register(this.signupData).subscribe({
+    this.authService.register({
+      username: this.signupData.username,
+      email: this.signupData.email || undefined,
+      password: this.signupData.password
+    }).subscribe({
       next: () => {
         this.loading = false;
         this.successMessage = 'Account created! Please login.';
-        this.signupData = { username: '', password: '' };
+        this.signupData = { username: '', email: '', password: '' };
         this.cdr.markForCheck();
         setTimeout(() => this.switchTab('login'), 1500);
       },

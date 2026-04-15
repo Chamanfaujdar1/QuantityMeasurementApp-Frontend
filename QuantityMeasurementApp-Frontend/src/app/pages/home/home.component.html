@@ -96,9 +96,19 @@
 
     <div class="input-card">
       <div class="input-label">TO</div>
-      <div class="result-display">
+
+      <!-- For CONVERT: show read-only result -->
+      <div class="result-display" *ngIf="selectedOperation === 'CONVERT'">
         {{ result ? (result.resultValue !== null ? result.resultValue : result.resultString) : '—' }}
       </div>
+
+      <!-- For other operations: allow user to enter a second value -->
+      <input
+        *ngIf="selectedOperation !== 'CONVERT'"
+        type="number"
+        [(ngModel)]="toValue"
+        class="value-input"/>
+
       <select [(ngModel)]="toUnit" class="unit-select">
         <option *ngFor="let unit of units" [value]="unit">
           {{ formatUnit(unit) }}
@@ -114,9 +124,9 @@
   </button>
 
   <!-- Not logged in warning -->
-  <div class="alert-info" *ngIf="!isLoggedIn">
+  <!-- <div class="alert-info" *ngIf="!isLoggedIn">
     ℹ️ <span class="link" (click)="goToLogin()">Login</span> to use Calculate and save history
-  </div>
+  </div> -->
 
   <!-- Error -->
   <div class="alert-error" *ngIf="errorMessage">{{ errorMessage }}</div>

@@ -8,7 +8,6 @@ import { QuantityService, QuantityResult } from '../../core/services/quantity.se
 type MeasurementType = 'LENGTH' | 'TEMPERATURE' | 'VOLUME' | 'WEIGHT';
 type Operation = 'CONVERT' | 'ADD' | 'SUBTRACT' | 'DIVIDE' | 'COMPARE';
 
-// These MUST match exactly what your backend enums define
 const UNITS: Record<MeasurementType, string[]> = {
   LENGTH:      ['FEET', 'INCHES', 'YARDS', 'CENTIMETERS'],
   TEMPERATURE: ['CELSIUS', 'FAHRENHEIT'],
@@ -16,7 +15,6 @@ const UNITS: Record<MeasurementType, string[]> = {
   WEIGHT:      ['KILOGRAM', 'GRAM', 'POUND']
 };
 
-// Operations not supported for temperature
 const ARITHMETIC_OPS: Operation[] = ['ADD', 'SUBTRACT', 'DIVIDE'];
 
 @Component({
@@ -31,6 +29,7 @@ export class HomeComponent implements OnInit {
   selectedOperation: Operation = 'CONVERT';
 
   fromValue: number = 1;
+  toValue: number = 1;
   fromUnit: string = 'FEET';
   toUnit: string = 'INCHES';
 
@@ -58,10 +57,7 @@ export class HomeComponent implements OnInit {
   }
 
   isOperationDisabled(op: Operation): boolean {
-    if (this.selectedType === 'TEMPERATURE') {
-      return ARITHMETIC_OPS.includes(op);
-    }
-    return false;
+    return this.selectedType === 'TEMPERATURE' && ARITHMETIC_OPS.includes(op);
   }
 
   selectType(type: MeasurementType) {
@@ -70,8 +66,8 @@ export class HomeComponent implements OnInit {
     this.toUnit = UNITS[type][1] || UNITS[type][0];
     this.result = null;
     this.errorMessage = '';
+    this.toValue = 1;
 
-    // Auto-switch to CONVERT if current operation not supported for Temperature
     if (type === 'TEMPERATURE' && ARITHMETIC_OPS.includes(this.selectedOperation)) {
       this.selectedOperation = 'CONVERT';
     }
@@ -88,12 +84,7 @@ export class HomeComponent implements OnInit {
   }
 
   calculate() {
-    // Redirect to login if not authenticated
-    if (!this.isLoggedIn) {
-      this.router.navigate(['/auth']);
-      return;
-    }
-
+    // No login check — operations are public
     this.loading = true;
     this.errorMessage = '';
     this.result = null;
@@ -106,7 +97,7 @@ export class HomeComponent implements OnInit {
         measurementType: this.selectedType
       },
       thatQuantityDTO: {
-        value: this.fromValue,
+        value: this.selectedOperation === 'CONVERT' ? this.fromValue : this.toValue,
         unit: this.toUnit,
         measurementType: this.selectedType
       }
