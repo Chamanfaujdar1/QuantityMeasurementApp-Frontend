@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-auth',
@@ -25,7 +26,7 @@ export class AuthComponent implements OnInit {
   // Signup — username + email + password
   signupData = { username: '', email: '', password: '' };
 
-  googleAuthUrl = 'http://localhost:8080/oauth2/authorization/google';
+  googleAuthUrl = `${environment.apiUrl}/oauth2/authorization/google`;
 
   constructor(
     private authService: AuthService,

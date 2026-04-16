@@ -3,8 +3,12 @@
   <span class="brand">Quanment</span>
   <div class="nav-links">
     <span class="nav-link" (click)="goToHistory()">History</span>
-    <span class="nav-link logout" *ngIf="isLoggedIn" (click)="logout()">Logout</span>
-    <span class="nav-link login-btn" *ngIf="!isLoggedIn" (click)="goToLogin()">Login</span>
+    <ng-container *ngIf="isLoggedIn">
+      <span class="nav-link logout" (click)="logout()">Logout</span>
+    </ng-container>
+    <ng-container *ngIf="!isLoggedIn">
+      <span class="nav-link login-btn" (click)="goToLogin()">Login</span>
+    </ng-container>
   </div>
 </nav>
 
@@ -97,14 +101,7 @@
     <div class="input-card">
       <div class="input-label">TO</div>
 
-      <!-- For CONVERT: show read-only result -->
-      <div class="result-display" *ngIf="selectedOperation === 'CONVERT'">
-        {{ result ? (result.resultValue !== null ? result.resultValue : result.resultString) : '—' }}
-      </div>
-
-      <!-- For other operations: allow user to enter a second value -->
       <input
-        *ngIf="selectedOperation !== 'CONVERT'"
         type="number"
         [(ngModel)]="toValue"
         class="value-input"/>
